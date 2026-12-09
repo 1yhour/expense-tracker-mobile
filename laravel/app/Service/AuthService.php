@@ -1,9 +1,11 @@
 <?php
 
 namespace App\Service;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Auth\AuthenticationException;
 
 class AuthService
 {
@@ -17,11 +19,17 @@ class AuthService
 
     public function register(array $data): array
     {
-        $user = User::create([
-            "name" => $data["name"],
-            "email" => $data["email"],
-            "password" => Hash::make($data["password"]),
-        ]);
+        $user = DB::transaction(function () use ($data): User {
+            $user = User::create([
+                "name" => $data["name"],
+                "email" => $data["email"],
+                "password" => Hash::make($data["password"]),
+            ]);
+
+            $user->settings()->create();
+
+            return $user;
+        });
 
         $token = $this->guard()->login($user);
 
@@ -33,7 +41,7 @@ class AuthService
         $token = $this->guard()->attempt($credentials);
 
         if(!$token)
-            return null;
+            throw new AuthenticationException("invalid credentials");
             
         return $this->tokenResponse($token);
     }

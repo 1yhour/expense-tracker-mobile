@@ -18,6 +18,12 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'avatar_url' => $this->avatar_url,
+            'email_verified_at' => $this->email_verified_at,
+            'settings' => $this->whenLoaded(
+                'settings',
+                fn () => new UserSettingResource($this->settings),
+            ),
             'created_at' => $this->created_at,
         ];
     }

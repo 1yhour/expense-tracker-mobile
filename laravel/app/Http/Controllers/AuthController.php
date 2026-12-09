@@ -29,12 +29,6 @@ class AuthController extends Controller
         $result = $this->authService->login(
             $request->validated()
         );
-        
-        if (!$result) {
-            return response()->json([
-                'message' => 'Invalid credentials',
-            ], 401);
-        }
 
         return $this->responseWithtoken($result);
     }
