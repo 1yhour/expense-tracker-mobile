@@ -17,11 +17,15 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $user = User::factory()->create([
+        $user = User::firstWhere('email', 'test@example.com')
+        ?? User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
 
         $user->settings()->firstOrCreate([]);
+        $this->call([
+            CategorySeeder::class,
+        ]);
     }
 }
