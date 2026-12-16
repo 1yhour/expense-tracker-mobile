@@ -30,9 +30,14 @@ Route::middleware('auth:api')->prefix('profile')->group(function () {
 });
 
 Route::middleware('auth:api')->group(function () {
-    // Read-only categories for Phase 2 transaction forms (full CRUD comes in Phase 3)
-    Route::get('/categories', [CategoryController::class, 'index']);
-
+    // Categories CRUD (Phase 3)
+    Route::prefix('categories')->group(function () {
+        Route::get('/', [CategoryController::class, 'index']);
+        Route::post('/', [CategoryController::class, 'store']);
+        Route::get('/{category}', [CategoryController::class, 'show']);
+        Route::patch('/{category}', [CategoryController::class, 'update']);
+        Route::delete('/{category}', [CategoryController::class, 'destroy']);
+    });
     // Basic Transaction CRUD (Phase 2)
     Route::prefix('transactions')->group(function () {
         Route::get('/', [TransactionController::class, 'index']);

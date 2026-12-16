@@ -6,18 +6,19 @@ use App\Http\Requests\StoreTransactionRequest;
 use App\Http\Requests\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
+use App\Services\TransactionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
+    public function __construct(
+        private readonly TransactionService $transactionService
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
-        $transactions = Transaction::forUser($request->user()->id)
-            ->with('category')
-            ->orderByDesc('transaction_date')
-            ->orderByDesc('id')
-            ->get();
+        $transactions = $this->transactionService->listForUser($request->user());
 
         return response()->json([
             'data' => TransactionResource::collection($transactions),
@@ -26,10 +27,10 @@ class TransactionController extends Controller
 
     public function store(StoreTransactionRequest $request): JsonResponse
     {
-        $transaction = $request->user()
-            ->transactions()
-            ->create($request->validated())
-            ->load('category');
+        $transaction = $this->transactionService->createForUser(
+            $request->user(),
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Transaction created successfully.',
@@ -39,9 +40,7 @@ class TransactionController extends Controller
 
     public function show(Request $request, Transaction $transaction): JsonResponse
     {
-        abort_if($transaction->user_id !== $request->user()->id, 403, 'Unauthorized access to this transaction.');
-
-        $transaction->load('category');
+        $transaction = $this->transactionService->getForUser($request->user(), $transaction);
 
         return response()->json([
             'data' => new TransactionResource($transaction),
@@ -50,8 +49,7 @@ class TransactionController extends Controller
 
     public function update(UpdateTransactionRequest $request, Transaction $transaction): JsonResponse
     {
-        $transaction->update($request->validated());
-        $transaction->load('category');
+        $transaction = $this->transactionService->update($transaction, $request->validated());
 
         return response()->json([
             'message' => 'Transaction updated successfully.',
@@ -61,9 +59,7 @@ class TransactionController extends Controller
 
     public function destroy(Request $request, Transaction $transaction): JsonResponse
     {
-        abort_if($transaction->user_id !== $request->user()->id, 403, 'Unauthorized access to this transaction.');
-
-        $transaction->delete();
+        $this->transactionService->deleteForUser($request->user(), $transaction);
 
         return response()->json([
             'message' => 'Transaction deleted successfully.',
