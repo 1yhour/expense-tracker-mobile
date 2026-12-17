@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Service;
+namespace App\Services;
 
 use App\Models\User;
 use App\Models\UserSetting;
@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileService
 {
-
     public function getProfile(User $user): User
     {
         $settings = $user->settings()->firstOrCreate([]);
