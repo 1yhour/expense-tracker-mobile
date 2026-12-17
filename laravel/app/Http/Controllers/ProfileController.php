@@ -8,7 +8,7 @@ use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Http\Requests\Profile\UpdateSettingsRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\UserSettingResource;
-use App\Service\ProfileService;
+use App\Services\ProfileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

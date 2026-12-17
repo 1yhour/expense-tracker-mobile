@@ -52,7 +52,20 @@ class Transaction extends Model
     public function scopeInDateRange(Builder $query, ?string $from, ?string $to): Builder
     {
         return $query
-            ->when($from, fn (Builder $q) => $q->whereDate('transaction_date', '>=', $from))
-            ->when($to, fn (Builder $q) => $q->whereDate('transaction_date', '<=', $to));
+            ->when($from, fn (Builder $q) => $q->where('transaction_date', '>=', $from))
+            ->when($to, fn (Builder $q) => $q->where('transaction_date', '<=', $to));
+    }
+
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $term = trim($term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+
+        return $query->whereLike('description', "%{$escaped}%");
     }
 }
