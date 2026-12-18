@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Service\AuthService;
-use App\Http\Resources\UserResource;
-use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Resources\UserResource;
+use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+
 class AuthController extends Controller
 {
     public function __construct(
@@ -50,7 +50,7 @@ class AuthController extends Controller
     protected function responseWithtoken(
         array $result,
         int $statusCode = 200
-    ): JsonResponse{
+    ): JsonResponse {
         return response()->json([
             'access_token' => $result['access_token'],
             'token_type' => $result['token_type'],

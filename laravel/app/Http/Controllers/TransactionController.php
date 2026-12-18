@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransactionRequest;
+use App\Http\Requests\TransactionIndexRequest;
 use App\Http\Requests\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
@@ -16,13 +17,14 @@ class TransactionController extends Controller
         private readonly TransactionService $transactionService
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(TransactionIndexRequest $request): JsonResponse
     {
-        $transactions = $this->transactionService->listForUser($request->user());
+        $transactions = $this->transactionService->listForUser(
+            $request->user(),
+            $request->validated()
+        );
 
-        return response()->json([
-            'data' => TransactionResource::collection($transactions),
-        ]);
+        return TransactionResource::collection($transactions)->response();
     }
 
     public function store(StoreTransactionRequest $request): JsonResponse

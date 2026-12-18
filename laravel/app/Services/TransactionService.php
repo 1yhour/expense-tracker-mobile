@@ -4,17 +4,22 @@ namespace App\Services;
 
 use App\Models\Transaction;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class TransactionService
 {
-    public function listForUser(User $user): Collection
+    public function listForUser(User $user, array $filters = []): LengthAwarePaginator
     {
         return Transaction::forUser($user->id)
             ->with('category')
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->search($search))
+            ->when($filters['type'] ?? null, fn ($query, $type) => $query->ofType($type))
+            ->when($filters['category_id'] ?? null, fn ($query, $categoryId) => $query->where('category_id', $categoryId))
+            ->inDateRange($filters['date_from'] ?? null, $filters['date_to'] ?? null)
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
-            ->get();
+            ->paginate((int) ($filters['per_page'] ?? 20))
+            ->withQueryString();
     }
 
     public function createForUser(User $user, array $data): Transaction

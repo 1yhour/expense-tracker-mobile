@@ -1,19 +1,20 @@
 <?php
 
-namespace App\Service;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
+namespace App\Services;
+
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AuthService
 {
     /**
      * Create a new class instance.
      */
-
-    protected function guard(){
+    protected function guard()
+    {
         return Auth::guard('api');
     }
 
@@ -21,9 +22,9 @@ class AuthService
     {
         $user = DB::transaction(function () use ($data): User {
             $user = User::create([
-                "name" => $data["name"],
-                "email" => $data["email"],
-                "password" => Hash::make($data["password"]),
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
             ]);
 
             $user->settings()->create();
@@ -40,9 +41,10 @@ class AuthService
     {
         $token = $this->guard()->attempt($credentials);
 
-        if(!$token)
-            throw new AuthenticationException("invalid credentials");
-            
+        if (! $token) {
+            throw new AuthenticationException('invalid credentials');
+        }
+
         return $this->tokenResponse($token);
     }
 
@@ -67,5 +69,4 @@ class AuthService
             'user' => $this->guard()->user(),
         ];
     }
-    
 }
